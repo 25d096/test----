@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>영재학급 방송부</title>
+  <style>
+    :root{
+      --bg:#f6fbff; --card:#ffffff; --accent:#06b6d4; --muted:#54626d;
+      --max-w:1100px;
+      font-family: Inter, "Noto Sans KR", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      color:#0b1724;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#e6f9fb 0%,#f8feff 60%);-webkit-font-smoothing:antialiased}
+    .wrap{max-width:var(--max-w);margin:32px auto;padding:0 24px}
+    /* 헤더 검색 UI 스타일 */
+    .search-wrap{display:flex;align-items:center;gap:8px;margin-left:10px}
+    .search-wrap input{padding:8px 10px;border-radius:8px;border:1px solid rgba(11,23,36,0.06);min-width:160px}
+    .search-wrap button{padding:8px 10px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;box-shadow:0 6px 18px rgba(6,182,212,0.18)}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px}
+    nav a:hover{color:#073642;background:rgba(6,182,212,0.08)}
+
+    /* Full-bleed carousel (왼쪽 끝 → 오른쪽 끝) */
+    .carousel-wrap{position:relative;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;width:100vw;padding:24px 0 0}
+    .carousel{max-width:var(--max-w);margin:0 auto;position:relative;border-radius:12px;overflow:hidden;background:#fff;border:1px solid rgba(11,23,36,0.06);box-shadow:0 6px 20px rgba(11,23,36,0.04)}
+    .slides{position:relative;height:520px}
+    .slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease, transform .6s ease;background-size:cover;background-position:center;padding:18px;color:#fff;display:flex;align-items:flex-end}
+    .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%, rgba(0,0,0,0.35));}
+    .slide .caption{position:relative;z-index:2}
+    .slide.active{opacity:1}
+    .indicators{position:absolute;left:18px;bottom:18px;display:flex;gap:8px;z-index:3}
+    .indicators button{width:12px;height:12px;border-radius:50%;border:0;background:rgba(255,255,255,0.6);cursor:pointer;opacity:.9}
+    .indicators button.active{background:var(--accent);opacity:1}
+    .controls{position:absolute;right:18px;bottom:18px;display:flex;gap:8px;z-index:3}
+    .ctrl{background:rgba(255,255,255,0.9);border-radius:8px;padding:8px;border:0;color:#033;font-weight:700;cursor:pointer;box-shadow:0 6px 12px rgba(6,182,212,0.06)}
+
+    /* main content area below carousel */
+    main{max-width:var(--max-w);margin:18px auto;padding:0 24px}
+    /* hero: 왼쪽에 콘텐츠, 오른쪽에 통계/장비 */
+    .hero{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;margin-bottom:22px}
+    .card{background:var(--card);border:1px solid rgba(11,23,36,0.06);padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(11,23,36,0.04)}
+    .stats{display:flex;flex-direction:column;gap:12px}
+    .stat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:linear-gradient(90deg,rgba(6,182,212,0.03),transparent)}
+    .stat strong{display:block;font-size:18px;color:#032735}
+    .section{margin-bottom:18px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+    /* 주요 활동: 가로 정렬 (반응형에서 세로로) */
+    .activities{display:flex;flex-direction:row;gap:12px;flex-wrap:wrap;align-items:stretch;margin-top:6px}
+    .activity{flex:1 1 220px;padding:12px;background:linear-gradient(180deg,#fbfeff,#f1fbfb);border-radius:8px;border:1px solid rgba(11,23,36,0.04);min-width:140px}
+
+    .members{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .member{background:linear-gradient(180deg,#ffffff,#f7fcfd);padding:12px;border-radius:10px;display:flex;gap:12px;align-items:center;border:1px solid rgba(11,23,36,0.04)}
+    .avatar{width:56px;height:56px;border-radius:8px;background:linear-gradient(135deg,#60a5fa,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+    .muted{color:var(--muted);font-size:13px}
+    footer{margin:32px 0 40px;text-align:center;color:var(--muted);font-size:14px}
+
+    /* 추가: 상단 가운데 큰 제목 */
+    .page-title{
+      text-align:center;
+      font-size:56px;
+      font-weight:800;
+      color:#032735;
+      margin:18px 0;
+      letter-spacing:1px;
+      line-height:1;
+    }
+    @media (max-width:900px){ .page-title{font-size:40px} }
+    @media (max-width:520px){ .page-title{font-size:28px;margin:12px 0} }
+
+    /* responsive */
+    @media (min-width:1400px){ .slides{height:640px} }
+    @media (max-width:1200px){ .hero{grid-template-columns:1fr 300px} .slides{height:420px} }
+    @media (max-width:900px){ .hero{grid-template-columns:1fr} .members,.grid{grid-template-columns:repeat(2,1fr)} .slides{height:300px} .carousel{border-radius:8px} }
+    @media (max-width:520px){ header{flex-direction:column;align-items:flex-start} .members{grid-template-columns:1fr} .slides{height:220px} main{padding:0 12px} .carousel{border-radius:6px} }
+    @media (max-width:600px){ .activities{ flex-direction:column; } }
+
+    /* 검색 탭 / 패널 스타일 */
+    nav a#searchTab{cursor:pointer}
+    .search-panel{
+      max-width:var(--max-w); margin:12px auto; padding:0 24px;
+    }
+    .search-inner{
+      display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:12px;background:var(--card);border:1px solid rgba(11,23,36,0.06);box-shadow:0 8px 24px rgba(11,23,36,0.04);
+    }
+    .search-row{display:flex;gap:8px;align-items:center}
+    .search-row input[type="search"]{flex:1;padding:10px 12px;border-radius:8px;border:1px solid rgba(11,23,36,0.08);font-size:15px}
+    .search-row button{padding:10px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+    .search-results{display:block;max-height:320px;overflow:auto;padding:6px;border-radius:8px;background:linear-gradient(180deg,rgba(0,0,0,0.02),transparent)}
+    .search-item{padding:8px;border-radius:8px;margin-bottom:6px;background:transparent;cursor:pointer}
+    .search-item:hover{background:rgba(6,182,212,0.04)}
+    .search-no{color:var(--muted);padding:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>방</div>
+        <div>
+          <div style="font-weight:700">영재학급 방송부</div>
+          <div class="muted" style="font-size:13px">학교 소식과 학생 인터뷰를 만드는 팀</div>
+        </div>
+      </div>
+      <nav aria-label="주요 메뉴">
+        <a href="#about">소개</a>
+        <a href="#activities">활동</a>
+        <a href="#members">멤버</a>
+        <a href="#contact">문의</a>
+       <a id="searchTab">검색</a>
+      </nav>
+      <!-- 헤더 검색 (바로 검색 가능, 탭 패널과 연동) -->
+      <div class="search-wrap" aria-hidden="false">
+        <input id="headerSearchInput" type="search" placeholder="사이트 검색 (멤버/활동/etc.)" aria-label="검색">
+        <button id="headerSearchBtn" type="button">검색</button>
+      </div>
+    </header>
+  </div>
+
+  <!-- 검색 패널 (탭 클릭 시 표시) -->
+  <div id="searchPanel" class="search-panel" aria-hidden="true" style="display:none;">
+    <div class="search-inner">
+      <div class="search-row">
+        <input id="siteSearch" type="search" placeholder="검색어 입력 — 멤버, 활동, 갤러리 등" aria-label="사이트 검색">
+        <button id="searchBtn" type="button">검색</button>
+        <button id="closeSearch" type="button" style="background:#eee;color:#333">닫기</button>
+      </div>
+      <div id="searchResults" class="search-results" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- 풀-브리드 캐러셀 (왼쪽 끝 → 오른쪽 끝) -->
+  <div class="carousel-wrap" aria-hidden="false">
+    <div class="carousel" id="heroCarousel" aria-roledescription="carousel">
+      <div class="slides" role="list">
+        <div class="slide active" role="listitem" aria-hidden="false" style="background-image:url('https://source.unsplash.com/1600x900/?broadcast,studio')">
+          <div class="caption">
+            <h2 style="margin:0;color:#fff;font-size:22px">방송 스튜디오</h2>
+            <div style="opacity:.95">현장 녹화 · 편집 · 라이브 송출</div>
+          </div>
+        </div>
+
+        <div class="slide" role="listitem" aria-hidden="true" style="background-image:url('https://source.unsplash.com/1600x900/?microphone,podcast')">
+          <div class="caption">
+            <h2 style="margin:0;color:#fff;font-size:22px">팟캐스트 녹음</h2>
+            <div style="opacity:.95">토크·인터뷰 녹음 세션</div>
+          </div>
+        </div>
+
+        <div class="slide" role="listitem" aria-hidden="true" style="background-image:url('오디오믹서.jpg')">
+          <div class="caption">
+            <h2 style="margin:0;color:#fff;font-size:22px">팟캐스트 녹음</h2>
+            <div style="opacity:.95">토크·인터뷰 녹음 세션</div>
+          </div>
+        </div>
+
+        <!-- 요청: '팟캐스트 녹음' 뒤에 방송중.jpg 슬라이드 추가 -->
+        <div class="slide" role="listitem" aria-hidden="true" style="background-image:url('방송중.jpg')">
+          <div class="caption">
+            <h2 style="margin:0;color:#fff;font-size:22px">방송중</h2>
+            <div style="opacity:.95">현재 방송 진행 중인 모습</div>
+          </div>
+        </div>
+
+        <div class="slide" role="listitem" aria-hidden="true" style="background-image:url('https://source.unsplash.com/1600x900/?camera,video')">
+          <div class="caption">
+            <h2 style="margin:0;color:#fff;font-size:22px">촬영 현장</h2>
+            <div style="opacity:.95">카메라와 조명을 활용한 촬영</div>
+          </div>
+        </div>
+
+        <div class="slide" role="listitem" aria-hidden="true" style="background-image:url('촬영현장.jpg')">
+          <div class="caption">
+            <h2 style="margin:0;color:#fff;font-size:22px">촬영현장</h2>
+            <div style="opacity:.95">현장 촬영 모습</div>
+          </div>
+        </div>
+
+        <!-- 추가: '촬영현장' 뒤에 방송부.webp 슬라이드 삽입 -->
+        <div class="slide" role="listitem" aria-hidden="true" style="background-image:url('방송부.webp')">
+          <div class="caption">
+            <h2 style="margin:0;color:#fff;font-size:22px">방송부</h2>
+            <div style="opacity:.95">방송부 활동 모습</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="indicators" id="carouselIndicators" role="tablist" aria-label="슬라이드 선택">
+        <!-- 인디케이터는 JS에서 동적으로 생성됩니다 -->
+      </div>
+
+      <div class="controls" aria-hidden="false">
+        <button class="ctrl" id="prevBtn" aria-label="이전">◀</button>
+        <button class="ctrl" id="nextBtn" aria-label="다음">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero" aria-label="방송부 개요">
+      <!-- 왼쪽: 메인 콘텐츠(소개, 최근 소식, 주요 활동(새 칸)) -->
+      <div>
+        <section id="about" class="section card">
+          <h2 style="margin-top:0">소개</h2>
+          <p class="muted">방송부는 학교 내 소식 전달과 창의적 미디어 제작을 목표로 합니다. 팀워크로 아이디어를 기획하고 촬영·편집 기술을 익혀 콘텐츠를 공개합니다.</p>
+        </section>
+
+        <section id="news" class="section">
+          <div class="card">
+            <h4 style="margin:0 0 8px 0">최근 소식</h4>
+            <ul style="padding-left:18px;margin:0;color:var(--muted);font-size:14px">
+              <li>가을 학예회 녹화 · 10월 30일 공개</li>
+              <li>팟캐스트 '우리들의 도전' 시즌2 배포</li>
+              <li>신입부원 모집 중 — 매주 화요일 모임</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 요청대로: '주요 활동'을 최근 소식 아래에 새로운 칸으로 추가 -->
+        <section id="activities" class="section">
+          <div class="card">
+            <h3 style="margin:0 0 10px 0">주요 활동</h3>
+            <div class="activities" aria-hidden="false">
+              <div class="activity"><strong>뉴스 제작</strong><div class="muted">학교 행사와 공지 전달</div></div>
+              <div class="activity"><strong>인터뷰</strong><div class="muted">학생·교사 인터뷰 기획 및 촬영</div></div>
+              <div class="activity"><strong>영상 프로젝트</strong><div class="muted">단편 영상과 다큐 제작</div></div>
+              <div class="activity"><strong>팟캐스트</strong><div class="muted">토론·특집 방송 진행</div></div>
+              <div class="activity"><strong>편집 스킬</strong><div class="muted">프리미어·다빈치 기초 교육</div></div>
+              <div class="activity"><strong>라이브 송출</strong><div class="muted">행사 실시간 중계 연습</div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 오른쪽: 통계 / 장비 (주요 활동은 왼쪽으로 이동함) -->
+      <aside class="card stats" aria-hidden="false">
+        <div class="stat"><div><strong>연간 제작</strong><div class="muted">20+ 프로그램</div></div></div>
+        <div class="stat"><div><strong>멤버 수</strong><div class="muted">25명 (초급~고급)</div></div></div>
+        <div class="stat"><div><strong>장비</strong><div class="muted">카메라 · 마이크 · 편집실</div></div></div>
+      </aside>
+    </section>
+
+    <section id="members" class="section">
+      <h3 style="margin:0 0 10px 0">멤버 소개</h3>
+      <div class="members">
+        <div class="member" data-name="김다온" data-role="방송부원" data-bio="프로젝트 총괄, 연출·편집 담당">
+          <div class="avatar">KM</div>
+          <div>
+            <div style="font-weight:700">김다온 <span class="muted" style="font-weight:500"> — 부장</span></div>
+            <div class="muted">프로젝트 총괄 · 편집</div>
+          </div>
+          <button class="btn" style="margin-left:auto;" onclick="openMember(this)">자세히</button>
+        </div>
+
+        <div class="member" data-name="이서윤" data-role="촬영팀장" data-bio="카메라·촬영 연출 담당">
+          <div class="avatar">LS</div>
+          <div>
+            <div style="font-weight:700">이하은 <span class="muted" style="font-weight:500"> — 촬영팀장</span></div>
+            <div class="muted">촬영·장비관리</div>
+          </div>
+          <button class="btn" style="margin-left:auto;" onclick="openMember(this)">자세히</button>
+        </div>
+
+        <div class="member" data-name="박지훈" data-role="음향" data-bio="녹음·믹싱 담당">
+          <div class="avatar">PJ</div>
+          <div>
+            <div style="font-weight:700">이서우 <span class="muted" style="font-weight:500"> — 음향</span></div>
+            <div class="muted">녹음·편집 보조</div>
+          </div>
+          <button class="btn" style="margin-left:auto;" onclick="openMember(this)">자세히</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card">
+      <h3 style="margin-top:0">갤러리</h3>
+      <div class="gallery" aria-hidden>
+        <div class="pic">녹화 스냅</div>
+        <div class="pic">편집 화면</div>
+        <div class="pic">팟캐스트</div>
+        <div class="pic">현장 중계</div>
+      </div>
+    </section>
+
+    <section id="contact" class="section card">
+      <h3 style="margin-top:0">방송부 노래 신청/ 듣고 싶은 노래와 시간을 적으면, 방송부에서 검토 후, 홈페이지에 공지드립니다.
+      </h3>
+      <form id="contactForm">
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <input name="name" placeholder="이름 (꼭 적어주세요)" required style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(11,23,36,0.06);background:transparent;color:inherit">
+          <input name="grade" placeholder="학년/반" style="width:160px;padding:10px;border-radius:8px;border:1px solid rgba(11,23,36,0.06);background:transparent;color:inherit">
+        </div>
+        <textarea name="message" placeholder="듣고 싶은 노래와 시간을 적어주세요" rows="4" style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(11,23,36,0.06);background:transparent;color:inherit"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <button class="btn" type="submit" style="background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0">전송</button>
+          <div id="formMsg" class="muted" style="font-size:13px"></div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>© 영재학급 방송부 · 문의: broadcast@example.school (샘플 이메일)</footer>
+
+  <div id="memberModal" class="modal" aria-hidden="true" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.25);padding:20px">
+    <div class="panel" style="max-width:640px;width:100%;background:#fff;border-radius:12px;padding:18px;border:1px solid rgba(11,23,36,0.06);box-shadow:0 18px 40px rgba(11,23,36,0.08)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong id="mName">이름</strong>
+        <button class="close" onclick="closeMember()" style="background:transparent;border:0;color:var(--muted);font-weight:700">X</button>
+      </div>
+      <div id="mRole" class="muted" style="margin-bottom:8px">직책</div>
+      <div id="mBio">간단 소개</div>
+    </div>
+  </div>
+
+  <script>
+    // 검색 탭 동작 및 간단한 검색 기능
+    (function(){
+      const searchTab = document.getElementById('searchTab');
+      const panel = document.getElementById('searchPanel');
+      const input = document.getElementById('siteSearch');
+      const btn = document.getElementById('searchBtn');
+      const closeBtn = document.getElementById('closeSearch');
+      const resultsEl = document.getElementById('searchResults');
+
+      function showPanel(){ panel.style.display='block'; panel.setAttribute('aria-hidden','false'); input.focus() }
+      function hidePanel(){ panel.style.display='none'; panel.setAttribute('aria-hidden','true'); resultsEl.innerHTML=''; input.value='' }
+
+      searchTab && searchTab.addEventListener('click', (e)=>{ e.preventDefault(); const visible = panel.style.display !== 'none'; visible? hidePanel(): showPanel(); });
+      closeBtn && closeBtn.addEventListener('click', hidePanel);
+      btn && btn.addEventListener('click', ()=> performSearch(input.value.trim()));
+      input && input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); performSearch(input.value.trim()); } });
+
+      function performSearch(q){
+        const ql = (q || '').toLowerCase();
+        resultsEl.innerHTML = '';
+        if(!ql){ resultsEl.innerHTML = '<div class="search-no">검색어를 입력하세요.</div>'; return; }
+
+        const hits = [];
+        // 멤버 검색 (data attributes + 텍스트)
+        document.querySelectorAll('.member').forEach(m=>{
+          const name = (m.dataset.name||'').toLowerCase();
+          const role = (m.dataset.role||'').toLowerCase();
+          const bio = (m.dataset.bio||'').toLowerCase();
+          if(name.includes(ql) || role.includes(ql) || bio.includes(ql)){
+            hits.push({type:'member', title: m.querySelector('[style*="font-weight:700"]')?.innerText || m.dataset.name || '멤버', el:m});
+          }
+        });
+        // 활동 검색
+        document.querySelectorAll('.activity').forEach(a=>{
+          const txt = a.innerText.toLowerCase();
+          if(txt.includes(ql)) hits.push({type:'activity', title:a.querySelector('strong')?.innerText || a.innerText, el:a});
+        });
+        // 갤러리/슬라이드 캡션 검색
+        document.querySelectorAll('.gallery .pic, .slide .caption').forEach(node=>{
+          const txt = node.innerText.toLowerCase();
+          if(txt.includes(ql)) hits.push({type:'other', title: node.innerText.trim().split('\n')[0], el:node});
+        });
+
+        if(hits.length === 0){ resultsEl.innerHTML = '<div class="search-no">검색 결과가 없습니다.</div>'; return; }
+
+        // 결과 렌더
+        hits.forEach(h=>{
+          const div = document.createElement('div');
+          div.className = 'search-item';
+          div.innerHTML = `<strong>[${h.type}]</strong> ${h.title}`;
+          div.addEventListener('click', ()=>{
+            // 스크롤 또는 포커스
+            if(h.el){
+              h.el.scrollIntoView({behavior:'smooth', block:'center'});
+              h.el.classList.add('highlight');
+              setTimeout(()=> h.el.classList.remove('highlight'), 1600);
+            }
+          });
+          resultsEl.appendChild(div);
+        });
+      }
+    })();
+
+    // 멤버 모달
+    function openMember(btn){
+      const card = btn.closest('.member');
+      document.getElementById('mName').textContent = card.dataset.name || '';
+      document.getElementById('mRole').textContent = card.dataset.role || '';
+      document.getElementById('mBio').textContent = card.dataset.bio || '';
+      const modal = document.getElementById('memberModal');
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden','false');
+    }
+    function closeMember(){
+      const modal = document.getElementById('memberModal');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+    }
+    document.getElementById('memberModal').addEventListener('click', (e)=>{
+      if(e.target === e.currentTarget) closeMember();
+    });
+
+    // 간단한 폼 처리
+    document.getElementById('contactForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = this.name.value.trim() || '익명';
+      document.getElementById('formMsg').textContent = name + '님의 신청이 접수되었습니다. 담당자가 확인 후 연락드릴게요.';
+      this.reset();
+    });
+
+    // Carousel: 동적으로 인디케이터 생성, 자동 전환 3초, 수동 제어, hover/focus시 정지
+    (function(){
+      const carousel = document.getElementById('heroCarousel');
+      if(!carousel) return;
+      const slides = Array.from(carousel.querySelectorAll('.slide'));
+      const indicatorsContainer = document.getElementById('carouselIndicators');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      let index = 0, interval = null;
+      const DURATION = 3000;
+
+      // indicators 동적 생성
+      const indicatorsBtns = [];
+      if(indicatorsContainer){
+        indicatorsContainer.innerHTML = '';
+        slides.forEach((_, i)=>{
+          const btn = document.createElement('button');
+          btn.setAttribute('aria-label', '슬라이드 ' + (i+1));
+          btn.dataset.index = i;
+          btn.addEventListener('click', ()=> { show(i); stop(); start(); });
+          indicatorsContainer.appendChild(btn);
+          indicatorsBtns.push(btn);
+        });
+      }
+
+      function show(i){
+        i = (i + slides.length) % slides.length;
+        slides.forEach((s,idx)=>{
+          const active = idx === i;
+          s.classList.toggle('active', active);
+          s.setAttribute('aria-hidden', (!active).toString());
+        });
+        indicatorsBtns.forEach((b,idx)=> b.classList.toggle('active', idx===i));
+        index = i;
+      }
+      function next(){ show(index+1) }
+      function prev(){ show(index-1) }
+      function start(){ if(interval) return; interval = setInterval(next, DURATION); }
+      function stop(){ if(interval){ clearInterval(interval); interval = null; } }
+
+      if(nextBtn) nextBtn.addEventListener('click', ()=> { next(); stop(); start(); });
+      if(prevBtn) prevBtn.addEventListener('click', ()=> { prev(); stop(); start(); });
+      carousel.addEventListener('mouseenter', stop);
+      carousel.addEventListener('mouseleave', start);
+      carousel.addEventListener('focusin', stop);
+      carousel.addEventListener('focusout', start);
+
+      // 키보드 좌/우 이동 지원
+      carousel.setAttribute('tabindex','0');
+      carousel.addEventListener('keydown', (e)=> {
+        if(e.key === 'ArrowRight'){ next(); stop(); start(); }
+        if(e.key === 'ArrowLeft'){ prev(); stop(); start(); }
+      });
+
+      show(0);
+      start();
+    })();
+
+    // 헤더 검색 입력 -> 검색 패널 연동
+    (function(){
+      const headerInput = document.getElementById('headerSearchInput');
+      const headerBtn = document.getElementById('headerSearchBtn');
+      const panel = document.getElementById('searchPanel');
+      const panelInput = document.getElementById('siteSearch');
+      const panelSearchBtn = document.getElementById('searchBtn');
+
+      function openAndSearch(q){
+        if(!panel) return;
+        panel.style.display = 'block';
+        panel.setAttribute('aria-hidden','false');
+        if(panelInput) panelInput.value = q || '';
+        // 기존 내부 핸들러가 버튼 클릭에 바인딩 되어 있으므로 클릭 트리거
+        if(panelSearchBtn) panelSearchBtn.click();
+      }
+
+      headerBtn && headerBtn.addEventListener('click', ()=> {
+        const q = headerInput.value.trim();
+        if(!q) { headerInput.focus(); return; }
+        openAndSearch(q);
+      });
+      headerInput && headerInput.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){ e.preventDefault(); const q = headerInput.value.trim(); if(q) openAndSearch(q); }
+      });
+    })();
+  </script>
+</body>
+</html>
